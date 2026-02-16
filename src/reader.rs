@@ -4,17 +4,21 @@ use crate::formatter::formatted_entry_permissions;
 use colored::Colorize;
 
 use std::fs;
+use std::ops::Add;
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 
+#[derive(Debug)]
 pub struct EntryReturn {
     pub entries: Vec<Entry>,
     pub counts: FileTypeCount,
     pub longest_name_len: usize,
+    pub total_name_len: usize
 }
 
 pub fn list_directory(path: &Path, args: &Args, ignore_mode: &IgnoreMode) -> EntryReturn {
     let mut long_name_size = 0;
+    let mut total_name_len = 0;
     let mut entries_list = Vec::new();
     let mut file_type_count = FileTypeCount {
         files: 0,
@@ -59,6 +63,7 @@ pub fn list_directory(path: &Path, args: &Args, ignore_mode: &IgnoreMode) -> Ent
         };
 
         let name_len = strip_ansi_escapes::strip(&name).to_vec().len();
+        total_name_len += name_len.add(2);
         if name_len.gt(&long_name_size) {
             long_name_size = name_len;
         }
@@ -101,5 +106,6 @@ pub fn list_directory(path: &Path, args: &Args, ignore_mode: &IgnoreMode) -> Ent
         entries: entries_list,
         counts: file_type_count,
         longest_name_len: long_name_size,
+        total_name_len
     }
 }
