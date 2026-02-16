@@ -1,6 +1,6 @@
 use crate::{
     defs::{Entry, ListMode},
-    formatter::formatted_entry_size,
+    formatter::{formatted_entry_size, formatted_time},
     reader::EntryReturn,
     utils::{column_width, compute_layout, get_user_name_by_id, visible_width},
 };
@@ -108,8 +108,9 @@ fn build_long_rows(entries: &[Entry]) -> Vec<Vec<String>> {
                 row.push(formatted_entry_size(size));
             }
 
-            if let Some(modified) = &entry.modified {
-                row.push(modified);
+            if let Some(modified) = entry.modified {
+                let modified_str = formatted_time(modified, crate::defs::TimeStyle::ISO);
+                row.push(modified_str);
             }
 
             row.push(entry.name.clone());

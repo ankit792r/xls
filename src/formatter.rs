@@ -39,6 +39,15 @@ pub fn formatted_entry_permissions(meta: &Metadata) -> String {
         .collect()
 }
 
-pub fn formatted_time(time: SystemTime, style: TimeStyle) {
-    let time_for = time_format::from_system_time(time).expect("Failed to parser system time");
+pub fn formatted_time(time: SystemTime, style: TimeStyle) -> String {
+    let time_for = time_format::from_system_time(time.clone()).expect("Failed to parser system time");
+
+    match style {
+        TimeStyle::FullISO => time_format::format_iso8601_local(time_for).unwrap(),
+        TimeStyle::LongISO => time_format::format_iso8601_utc(time_for).unwrap(),
+        TimeStyle::Locale => {
+            time_format::format_common_local(time_for, time_format::DateFormat::HTTP).unwrap()
+        }
+        TimeStyle::ISO => time_format::format_iso8601_local(time_for).unwrap(),
+    }
 }
