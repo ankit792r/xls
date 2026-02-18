@@ -1,3 +1,5 @@
+use std::ops::Div;
+
 use crate::{
     defs::{Entry, ListMode},
     formatter::{formatted_entry_size, formatted_time},
@@ -27,15 +29,9 @@ fn print_long_entries(entry_return: &EntryReturn) {
 }
 
 fn print_default_entries(entry_return: &EntryReturn) {
-    let mut print_size: usize = 0;
-
-    for entry in &entry_return.entries {
-        print_size += entry.name.len() + 2
-    }
-
     let (Width(width), _) = terminal_size().expect("Failed to get terminal size");
 
-    if print_size > width.into() {
+    if entry_return.total_name_len > width.into() {
         print_column_entries(entry_return);
         return;
     }
@@ -48,11 +44,14 @@ fn print_default_entries(entry_return: &EntryReturn) {
 
 fn print_column_entries(entry_return: &EntryReturn) {
     let entries = &entry_return.entries;
-    let long_name_len = &entry_return.longest_name_len;
-
     if entries.is_empty() {
         return;
     }
+
+    let entry_grid: Vec<Vec<Entry>> = vec![];
+
+    let (Width(width), _) = terminal_size().expect("Failed to get terminal size");
+    let column_count = (width as usize).div(entry_return.longest_name_len);
 
     let col_width = column_width(entries);
     let (rows, cols) = compute_layout(entries);
