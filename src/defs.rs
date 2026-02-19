@@ -22,6 +22,7 @@ pub struct FileTypeCount {
     pub links: usize,
 }
 
+#[derive(Debug)]
 pub enum SortType {
     SortName,
     SortCreated,
@@ -31,15 +32,17 @@ pub enum SortType {
     SortVersion,
     SortNone,
     SortNumTypes,
-    SortTime
+    SortTime,
 }
 
+#[derive(Debug)]
 pub enum IgnoreMode {
     IgnoreDefault, // ignore hidden files with . prefix
     IgnoreNone,
     IgnoreDotAndDotDot, // ignore . and ..
 }
 
+#[derive(Debug)]
 pub enum ListMode {
     Default,
     Long,
