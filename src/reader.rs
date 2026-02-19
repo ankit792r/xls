@@ -13,7 +13,7 @@ pub struct EntryReturn {
     pub entries: Vec<Entry>,
     pub counts: FileTypeCount,
     pub longest_name_len: usize,
-    pub total_name_len: usize
+    pub total_name_len: usize,
 }
 
 pub fn list_directory(path: &Path, args: &Args, ignore_mode: &IgnoreMode) -> EntryReturn {
@@ -51,15 +51,12 @@ pub fn list_directory(path: &Path, args: &Args, ignore_mode: &IgnoreMode) -> Ent
             }
         }
 
-        let name = if file_type.is_dir() {
+        if file_type.is_dir() {
             file_type_count.dirs += 1;
-            name.blue().bold().to_string()
         } else if file_type.is_symlink() {
             file_type_count.links += 1;
-            name.italic().to_string()
         } else {
             file_type_count.files += 1;
-            name.normal().to_string()
         };
 
         let name_len = strip_ansi_escapes::strip(&name).to_vec().len();
@@ -106,6 +103,6 @@ pub fn list_directory(path: &Path, args: &Args, ignore_mode: &IgnoreMode) -> Ent
         entries: entries_list,
         counts: file_type_count,
         longest_name_len: long_name_size,
-        total_name_len
+        total_name_len,
     }
 }
