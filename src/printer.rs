@@ -1,23 +1,64 @@
-use std::ops::Div;
-
 use crate::{
     defs::{Entry, ListMode},
     formatter::{formatted_entry_size, formatted_time},
     reader::EntryReturn,
-    utils::{column_width, compute_layout, get_user_name_by_id, visible_width},
+    utils::get_user_name_by_id,
 };
 
 use terminal_size::{Width, terminal_size};
 
 pub fn print_entries(entry_return: &EntryReturn, list_mode: &ListMode) {
+    let (Width(width), _) = terminal_size().expect("Failed to get terminal size");
     match list_mode {
-        ListMode::Column => print_column_entries(&entry_return),
-        ListMode::Long => print_long_entries(&entry_return),
-        ListMode::Default => print_default_entries(&entry_return),
+        ListMode::Default => dynamic_printer(&entry_return.entries, width as usize),
+        ListMode::List => list_printer(&entry_return),
     }
 }
 
-fn print_long_entries(entry_return: &EntryReturn) {
+pub fn dynamic_printer(entries: &[Entry], terminal_width: usize) {
+    let entry_len = entries.len();
+
+    for num_cols in (1..=entry_len).rev() {
+        let num_rows = entry_len.div_ceil(num_cols);
+        let mut grid = vec![vec![""; num_cols]; num_rows];
+
+        for i in 0..num_rows {
+            for j in 0..num_cols {
+                let index = j * num_rows + i;
+
+                if index.lt(&entry_len) {
+                    grid[i][j] = &entries[index].name;
+                }
+            }
+        }
+
+        let mut col_widths = vec![0; num_cols];
+        let mut total_width = 0;
+
+        for j in 0..num_cols {
+            let mut max_len = 0;
+
+            for i in 0..num_rows {
+                max_len = max_len.max(grid[i][j].len());
+            }
+
+            col_widths[j] = max_len + 2;
+            total_width += col_widths[j];
+        }
+
+        if total_width.le(&terminal_width) || num_cols.eq(&1) {
+            for row in grid {
+                for (j, val) in row.iter().enumerate() {
+                    print!("{:<width$}", val, width = col_widths[j]);
+                }
+                println!();
+            }
+            break;
+        }
+    }
+}
+
+fn list_printer(entry_return: &EntryReturn) {
     let rows = build_long_rows(&entry_return.entries);
     let widths = compute_column_widths(&rows);
     print_aligned_rows(&rows, &widths);
@@ -26,59 +67,6 @@ fn print_long_entries(entry_return: &EntryReturn) {
         "Dirs: {}  Files: {}  Links: {}",
         entry_return.counts.dirs, entry_return.counts.files, entry_return.counts.links
     )
-}
-
-fn print_default_entries(entry_return: &EntryReturn) {
-    let (Width(width), _) = terminal_size().expect("Failed to get terminal size");
-
-    if entry_return.total_name_len > width.into() {
-        print_column_entries(entry_return);
-        return;
-    }
-
-    for entry in &entry_return.entries {
-        print!("{}  ", entry.name);
-    }
-    println!();
-}
-
-fn print_column_entries(entry_return: &EntryReturn) {
-    let entries = &entry_return.entries;
-    if entries.is_empty() {
-        return;
-    }
-
-    let entry_grid: Vec<Vec<Entry>> = vec![];
-
-    let (Width(width), _) = terminal_size().expect("Failed to get terminal size");
-    let column_count = (width as usize).div(entry_return.longest_name_len);
-
-    let col_width = column_width(entries);
-    let (rows, cols) = compute_layout(entries);
-
-    for row in 0..rows {
-        for col in 0..cols {
-            let idx = col * rows + row;
-
-            if idx >= entries.len() {
-                continue;
-            }
-
-            let name = &entries[idx].name;
-            let width = visible_width(name);
-
-            if col == cols - 1 || idx + rows >= entries.len() {
-                print!("{}  ", name);
-            } else {
-                print!(
-                    "{:<pad$}",
-                    name,
-                    pad = col_width + width - visible_width(name)
-                );
-            }
-        }
-        println!();
-    }
 }
 
 fn build_long_rows(entries: &[Entry]) -> Vec<Vec<String>> {

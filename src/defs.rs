@@ -45,8 +45,7 @@ pub enum IgnoreMode {
 #[derive(Debug)]
 pub enum ListMode {
     Default,
-    Long,
-    Column,
+    List,
 }
 
 #[derive(Debug, Clone)]
@@ -86,8 +85,8 @@ pub struct Args {
     #[arg(short, long, help = "print the index number of each file")]
     pub inode: bool,
 
-    #[arg(short, long, help = "Print entries in long format")]
-    pub long: bool,
+    #[arg(short, long, help = "Print entries in list format")]
+    pub list: bool,
 
     #[arg(short = 'C', long, help = "list entries by columns")]
     pub column: bool,
@@ -146,10 +145,8 @@ impl Args {
     }
 
     pub fn parse_list_mode(&self) -> ListMode {
-        if self.long {
-            ListMode::Long
-        } else if self.column {
-            ListMode::Column
+        if self.list {
+            ListMode::List
         } else {
             ListMode::Default
         }

@@ -1,10 +1,7 @@
 use crate::defs::{Args, Entry, FileTypeCount, IgnoreMode};
 use crate::formatter::formatted_entry_permissions;
 
-use colored::Colorize;
-
 use std::fs;
-use std::ops::Add;
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 
@@ -12,13 +9,9 @@ use std::path::Path;
 pub struct EntryReturn {
     pub entries: Vec<Entry>,
     pub counts: FileTypeCount,
-    pub longest_name_len: usize,
-    pub total_name_len: usize,
 }
 
 pub fn list_directory(path: &Path, args: &Args, ignore_mode: &IgnoreMode) -> EntryReturn {
-    let mut long_name_size = 0;
-    let mut total_name_len = 0;
     let mut entries_list = Vec::new();
     let mut file_type_count = FileTypeCount {
         files: 0,
@@ -59,15 +52,9 @@ pub fn list_directory(path: &Path, args: &Args, ignore_mode: &IgnoreMode) -> Ent
             file_type_count.files += 1;
         };
 
-        let name_len = strip_ansi_escapes::strip(&name).to_vec().len();
-        total_name_len += name_len.add(2);
-        if name_len.gt(&long_name_size) {
-            long_name_size = name_len;
-        }
-
         let meta = entry.metadata().expect("Failed to read file metadata");
 
-        let (permissions, size, owner, author, created, modified) = if args.long {
+        let (permissions, size, owner, author, created, modified) = if args.list {
             let permissions = Some(formatted_entry_permissions(&meta));
             let size = Some(meta.size());
             let owner = Some(meta.uid());
@@ -102,7 +89,5 @@ pub fn list_directory(path: &Path, args: &Args, ignore_mode: &IgnoreMode) -> Ent
     EntryReturn {
         entries: entries_list,
         counts: file_type_count,
-        longest_name_len: long_name_size,
-        total_name_len,
     }
 }
