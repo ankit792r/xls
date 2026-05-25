@@ -11,8 +11,14 @@ pub fn print_entries(entry_return: &EntryReturn, list_mode: &ListMode) {
     let (Width(width), _) = terminal_size().expect("Failed to get terminal size");
     match list_mode {
         ListMode::Default => dynamic_printer(&entry_return.entries, width as usize),
-        ListMode::List => list_printer(&entry_return),
+        ListMode::List => list_printer(&entry_return.entries),
     }
+
+    println!("{}", "-".repeat(10));
+    println!(
+        "Dirs: {}  Files: {}  Links: {}",
+        entry_return.counts.dirs, entry_return.counts.files, entry_return.counts.links
+    )
 }
 
 pub fn dynamic_printer(entries: &[Entry], terminal_width: usize) {
@@ -58,15 +64,10 @@ pub fn dynamic_printer(entries: &[Entry], terminal_width: usize) {
     }
 }
 
-fn list_printer(entry_return: &EntryReturn) {
-    let rows = build_long_rows(&entry_return.entries);
+fn list_printer(entries: &[Entry]) {
+    let rows = build_long_rows(entries);
     let widths = compute_column_widths(&rows);
     print_aligned_rows(&rows, &widths);
-    println!("{}", "-".repeat(10));
-    println!(
-        "Dirs: {}  Files: {}  Links: {}",
-        entry_return.counts.dirs, entry_return.counts.files, entry_return.counts.links
-    )
 }
 
 fn build_long_rows(entries: &[Entry]) -> Vec<Vec<String>> {

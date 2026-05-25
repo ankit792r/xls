@@ -40,7 +40,8 @@ pub fn formatted_entry_permissions(meta: &Metadata) -> String {
 }
 
 pub fn formatted_time(time: SystemTime, style: TimeStyle) -> String {
-    let time_for = time_format::from_system_time(time.clone()).expect("Failed to parser system time");
+    let time_for =
+        time_format::from_system_time(time.clone()).expect("Failed to parser system time");
 
     match style {
         TimeStyle::FullISO => time_format::format_iso8601_local(time_for).unwrap(),
