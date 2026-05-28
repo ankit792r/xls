@@ -1,10 +1,10 @@
 use std::path::Path;
-pub mod defs;
-pub mod formatter;
-pub mod printer;
-pub mod reader;
-pub mod sorter;
-pub mod utils;
+mod defs;
+mod formatter;
+mod printer;
+mod reader;
+mod sorter;
+mod utils;
 
 use clap::Parser;
 
